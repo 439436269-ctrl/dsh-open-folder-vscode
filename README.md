@@ -22,6 +22,8 @@ DSH 的对话把本地路径链接统一交给 `file` 右键菜单处理，而�
 
 普通文件链接的菜单不变。文件不存在、不是目录或目录校验失败时，本插件不会添加这一项。
 
+菜单项左侧显示 **VS Code 的官方应用图标**：图标由 DSH 内置路由 `/open-in-app/icon/vscode` 从本机已安装的 VS Code 可执行文件提取，再由插件注册的 `contextMenu.icon` 渲染器绘成 14×14 PNG，不在仓库里内置或再分发微软的商标素材。图标加载失败时菜单项仍保留文字，功能不受影响。
+
 ## 环境要求
 
 - DSH `0.3.0-rc.4`（`package.json` 的 `engines.dsh` 为 `^0.3.0-rc.4`；其他版本未验证）。
@@ -33,9 +35,19 @@ DSH 的对话把本地路径链接统一交给 `file` 右键菜单处理，而�
 
 - **只对当前 Session 工作区内的目录生效。** 插件用 DSH 的 `workspaceFiles.list` 判断目标是否为目录，DSH 会把工作区之外的目录判为 `workspace-file/outside-workspace`。典型用法（Session 目录是工作区根，对话中的链接指向其子目录）满足这个条件。
 - 这里说的是**文件夹链接**。`.rs` 等普通文件链接仍由 DSH 内置的默认应用/关联应用菜单处理。
-- 目前未发布到 npm，只提供 GitHub 源码和本地目录安装。
+- 需要 DSH 已挂载内置的 `open-in-app`（图标、目录启动都来自它）。
 
 ## 安装
+
+### 从 npm 安装（推荐）
+
+```powershell
+dsh plugin --profile <profile> add dsh-open-folder-vscode@0.1.1
+```
+
+安装后刷新 DSH 页面；未生效时重启 DSH。也可以直接在 DSH 的插件管理器或 dsh-market 中安装（dsh-market 收录以市场目录更新为准）。
+
+### 从 GitHub 源码安装
 
 先克隆仓库到本机：
 
@@ -79,7 +91,7 @@ DSH 内置 open-in-app Host → 校验目录 → 启动本机 VS Code
 ```
 
 - **Host 半** `lib/index.js` 只提供空 `apply()`，让 bundle 可被 Cordis 装载；不新增进程、路由或文件系统权限。
-- **Client 半** `lib/client.js` 注册右键贡献并复用官方目录打开路由。没有 `@deepseek-ai/*` 运行时 import，不需要打包器。
+- **Client 半** `lib/client.js` 注册右键贡献、`contextMenu.icon` 图标渲染器并复用官方目录打开路由。只 `require("react")` 这个平台基线模块来画 14×14 的图标，不 import 任何 `@deepseek-ai/*` 客户端包，也不需要打包器。
 - 菜单文案放在 DSH 的 locale 服务里，支持简体中文和英文界面。
 
 ### 目录结构
@@ -87,7 +99,7 @@ DSH 内置 open-in-app Host → 校验目录 → 启动本机 VS Code
 ```text
 dsh-open-folder-vscode/
 ├─ lib/
-│  ├─ client.js          # 浏览器半：右键贡献、路径解析、目录校验、启动请求
+│  ├─ client.js          # 浏览器半：右键贡献、图标渲染、路径解析、目录校验、启动请求
 │  └─ index.js           # Host 半：空入口
 ├─ locale/
 │  ├─ zh.json            # 插件管理器的中文名称和说明
@@ -107,7 +119,7 @@ node --check lib/client.js
 node --test test/*.test.mjs
 ```
 
-当前 9 个单测覆盖：manifest/元数据、路径解析、Session cwd 投影、目录判定的成功/失败/非绝对路径、启动请求的 payload、HTTP/网络错误、右键贡献的注册与目录/文件过滤、启动失败。`VERIFY.md` 记录了插件在 DSH 0.3.0-rc.4 上通过真实浏览器右键并实际打开 VS Code 文件夹的结果。
+当前 10 个单测覆盖：manifest/元数据、路径解析、Session cwd 投影、目录判定的成功/失败/非绝对路径、启动请求的 payload、HTTP/网络错误、右键贡献的注册与目录/文件过滤、菜单图标的渲染属性与注册 key、启动失败。`VERIFY.md` 记录了插件在 DSH 0.3.0-rc.4 上通过真实浏览器右键、加载 VS Code 图标并实际打开 VS Code 文件夹的结果。
 
 ## License
 

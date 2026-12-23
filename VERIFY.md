@@ -9,11 +9,11 @@
 | 检查 | 命令 | 结果 |
 |---|---|---|
 | 语法 | `node --check lib/client.js`、`node --check lib/index.js` | exit 0 |
-| 单元测试 | `node --test test/*.test.mjs` | **9 tests / 9 pass / 0 fail** |
+| 单元测试 | `node --test test/*.test.mjs` | **10 tests / 10 pass / 0 fail**（v0.1.1） |
 | JSON | `package.json`、`locale/en.json`、`locale/zh.json` 解析 | 通过 |
 | 图标 | SVG 解析，`36×36` viewBox，大小 < 256 KiB，无脚本/样式/外链图像 | 通过 |
 
-单测覆盖：manifest 与显示元数据、绝对/相对路径解析、Session cwd 投影读取、`isDirectory` 的 `ok:true`/`ok:false`/抛错/相对路径拒绝、启动请求的路径与 `{app:"vscode",path}` 载荷、HTTP 400 与网络错误、`apply()` 注册与目录/文件过滤、中止信号、普通文件菜单不变、启动失败时 `failureLabel`。
+单测覆盖：manifest 与显示元数据、绝对/相对路径解析、Session cwd 投影读取、`isDirectory` 的 `ok:true`/`ok:false`/抛错/相对路径拒绝、启动请求的路径与 `{app:"vscode",path}` 载荷、HTTP 400 与网络错误、`apply()` 注册与目录/文件过滤、中止信号、普通文件菜单不变、`contextMenu.icon` 的 key 与 `<img>` 属性、启动失败时 `failureLabel`。
 
 ## L3 — 宿主装载与本机安装
 
@@ -50,9 +50,24 @@
 
 结论：对话文件夹链接 → 插件菜单项 → DSH 内置目录打开通道 → 本机 VS Code 打开整个测试文件夹，链路已实测。
 
+## v0.1.1 — VS Code 图标实测
+
+在隔离的临时 profile/DSH_HOME 中重新用真实 Chrome 打开 DSH 0.3.0-rc.4 Web：
+
+1. 页面启动载荷包含 `dsh-open-folder-vscode`，实际加载了 `lib/client.js`，无 console warning/error。
+2. 右键测试目录链接，菜单首项仍为「用 VS Code 打开文件夹」。
+3. 该项内恰好有 1 个 `<img>`：
+   - `src="open-in-app/icon/vscode"`；
+   - 网络响应 **HTTP 200**，`content-type: image/png`；
+   - 解码后 `naturalWidth=32`、`naturalHeight=32`、`complete=true`；
+   - 显示尺寸 `14×14`，`alt=""`、`draggable=false`。
+4. 目视隔离页面的截图确认图标是 VS Code 的蓝色标志，位于菜单文字左侧。图标由 DSH Host 从本机 VS Code 提取，插件仓库不包含该商标 PNG。
+
+图标加载失败时 `VsCodeIcon` 在 `onError` 后返回 `null`，只是不显示图标，不会影响菜单项的点击与打开目录逻辑。
+
 ## 边界与未直接进行的验证
 
 - 验证时原示例项目目录已不在磁盘，因此 UI 实际启动使用本次测试自建的临时目录 `<demo-folder>`；插件对路径无硬编码，适用条件仅为目录存在且通过 Session 工作区校验。
 - 没有真实文件夹链接的桌面窗口直接点击：对桌面窗口的 Computer Use 授权请求超时，故交互验证在隔离的真实 DSH Web 实例上完成。desktop profile 的安装结果由 `plugin_manager` 的 `application: "applied"`、profile manifest、符号链接与运行版本核对确认。
-- 未验证 macOS/Linux、未发布 npm、未验证工作区外目录（实现按 DSH `workspaceFiles.list` 的工作区约束返回空菜单项）。
+- 未验证 macOS/Linux、未验证工作区外目录（实现按 DSH `workspaceFiles.list` 的工作区约束返回空菜单项）。
 - 测试使用的临时 DSH_HOME/profile/服务器和演示文件在验证后删除；验证时打开的 VS Code 测试窗口已不在 `code --status` 的当前窗口列表中。

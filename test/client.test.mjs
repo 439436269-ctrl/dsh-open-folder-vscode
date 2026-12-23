@@ -20,14 +20,23 @@ async function loadPlugin() {
   };
   await import(pathToFileURL(path.join(ROOT, "lib/client.js")).href);
   assert.ok(definition, "client bundle registers with the module loader");
-  loaded = definition.factory(() => {
-    throw new Error("this plugin requires no platform modules");
+  const fakeReact = {
+    createElement(type, props, ...children) {
+      return { type, props: { ...props, children } };
+    },
+    useState(initial) {
+      return [initial, () => {}];
+    },
+  };
+  loaded = definition.factory((name) => {
+    if (name === "react") return fakeReact;
+    throw new Error(`unexpected platform module: ${name}`);
   });
   return loaded;
 }
 
 function makeHarness(options = {}) {
-  const calls = { list: [], registered: [], effects: [], dictionaries: {}, fetch: [] };
+  const calls = { list: [], registered: [], icons: [], slotInjections: [], effects: [], dictionaries: {}, fetch: [] };
   const state = options.sessionsState ?? {
     projectionsBySession: {},
     byId: {
@@ -55,6 +64,16 @@ function makeHarness(options = {}) {
         return () => {};
       },
     },
+    slots: {
+      inject(name, callback) {
+        calls.slotInjections.push(name);
+        return callback();
+      },
+      register(options, component) {
+        calls.icons.push({ options, component });
+        return () => {};
+      },
+    },
     remote: {
       workspaceFiles: {
         async list(sessionId, targetPath, signal) {
@@ -77,7 +96,7 @@ function makeHarness(options = {}) {
 test("manifest and display metadata are complete", () => {
   const pkg = JSON.parse(read("package.json"));
   assert.equal(pkg.name, "dsh-open-folder-vscode");
-  assert.equal(pkg.version, "0.1.0");
+  assert.equal(pkg.version, "0.1.1");
   assert.equal(pkg.type, "module");
   assert.equal(pkg.main, "lib/index.js");
   assert.equal(pkg.exports["./client"], "./lib/client.js");
@@ -182,7 +201,7 @@ test("apply registers a file-target contribution and opens directories only", as
   const h = makeHarness({ listResult: (sessionId, targetPath) => ({ ok: targetPath === "D:\\work\\project\\demo-folder", value: { path: "", entries: [], truncated: false } }) });
   plugin.apply(h.ctx);
 
-  assert.deepEqual(plugin.inject, ["contextMenus", "locale", "remote", "remote.workspaceFiles", "sessions"]);
+  assert.deepEqual(plugin.inject, ["contextMenus", "locale", "slots", "remote", "remote.workspaceFiles", "sessions"]);
   assert.equal(h.calls.registered.length, 1);
   const contribution = h.calls.registered[0];
   assert.equal(contribution.id, "open-folder-vscode.file");
@@ -190,6 +209,10 @@ test("apply registers a file-target contribution and opens directories only", as
   assert.equal(contribution.order, 50);
   assert.ok(h.calls.dictionaries["openFolderVscode"].zh["action.openFolder"].includes("VS Code"));
   assert.ok(h.calls.effects.length >= 2);
+  assert.deepEqual(h.calls.slotInjections, ["contextMenu.icon"]);
+  assert.equal(h.calls.icons.length, 1);
+  assert.deepEqual(h.calls.icons[0].options, { name: "contextMenu.icon", key: "open-folder-vscode.vscode" });
+  assert.equal(typeof h.calls.icons[0].component, "function");
 
   const controller = new AbortController();
   const actions = await contribution.resolve({ sessionId: "s1", path: "demo-folder" }, controller.signal);
@@ -198,6 +221,7 @@ test("apply registers a file-target contribution and opens directories only", as
   assert.equal(actions.length, 1);
   assert.equal(actions[0].id, "open-folder-vscode");
   assert.equal(actions[0].label, "用 VS Code 打开文件夹");
+  assert.deepEqual(actions[0].icon, { key: "open-folder-vscode.vscode", src: "open-in-app/icon/vscode" });
   assert.match(actions[0].failureLabel, /无法在 VS Code 中打开文件夹/);
 
   const originalFetch = globalThis.fetch;
@@ -218,6 +242,22 @@ test("apply registers a file-target contribution and opens directories only", as
   const aborted = new AbortController();
   aborted.abort();
   assert.deepEqual(await contribution.resolve({ sessionId: "s1", path: "demo-folder" }, aborted.signal), []);
+});
+
+test("the registered menu icon renders the VS Code image from the app catalog", async () => {
+  const plugin = await loadPlugin();
+  const h = makeHarness();
+  plugin.apply(h.ctx);
+  const { component } = h.calls.icons[0];
+  const image = component({ icon: { key: "open-folder-vscode.vscode", src: "open-in-app/icon/vscode" } });
+  assert.equal(image.type, "img");
+  assert.equal(image.props.src, "open-in-app/icon/vscode");
+  assert.equal(image.props.width, 14);
+  assert.equal(image.props.height, 14);
+  assert.equal(image.props.alt, "");
+  assert.equal(image.props.draggable, false);
+  assert.equal(typeof image.props.onError, "function");
+  assert.equal(component({ icon: { key: "open-folder-vscode.vscode", src: "" } }), null);
 });
 
 test("apply leaves non-files, unknown sessions and list failures untouched", async () => {

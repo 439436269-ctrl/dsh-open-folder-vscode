@@ -1,6 +1,6 @@
 {
   "name": "dsh-open-folder-vscode",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Open a folder link from DSH chat directly in VS Code. Adds an 'Open folder in VS Code' action when you right-click a directory path link.",
   "type": "module",
   "license": "MIT",
@@ -48,6 +48,7 @@
         "@deepseek-ai/dsh-api-workspace-files",
         "@deepseek-ai/dsh-client-locale",
         "@deepseek-ai/dsh-client-ui-context-menu",
+        "@deepseek-ai/dsh-client-ui-slots",
         "@deepseek-ai/dsh-client-ui-open-in-app"
       ]
     }
