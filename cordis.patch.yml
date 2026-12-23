@@ -1,0 +1,6 @@
+# dsh-open-folder-vscode bundle patch: one client-backed plugin row.
+# The host entry is intentionally empty; ./client contributes the context-menu
+# action and calls DSH's built-in directory-opening route.
+- insert:
+    - id: open-folder-vscode
+      name: dsh-open-folder-vscode

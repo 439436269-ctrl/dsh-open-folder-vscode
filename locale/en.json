@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Open folders in VS Code",
+    "description": "Adds an \"Open folder in VS Code\" action when you right-click a folder path link in DSH chat, opening the whole directory in VS Code through DSH's built-in app launcher."
+  }
+}

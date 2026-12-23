@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "用 VS Code 打开文件夹",
+    "description": "在 DSH 对话中右键文件夹路径链接时增加“用 VS Code 打开文件夹”，通过 DSH 内置的应用启动能力在 VS Code 中打开整个目录。"
+  }
+}
