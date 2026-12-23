@@ -1,7 +1,7 @@
 # 验证记录
 
 日期：2026-12-23（Asia/Shanghai）  
-环境：Windows 11 ARM64；DSH `0.3.0-rc.4`；VS Code（DSH 应用目录识别结果）；Chrome 159 无头自动化仅用于隔离 UI 验证。  
+环境：Windows 11 ARM64；DSH `0.3.0-rc.4`；VS Code（由 DSH 内置应用目录发现，实际启动后以 `code --status` 核对）；Chrome 159 无头自动化仅用于隔离 UI 验证。  
 脱敏约定：`<workspace>`、`<tmp>`、`<demo-folder>` 代替本机真实路径、临时目录和测试目录；测试会话是隔离环境中的合成样例。
 
 ## L1 — 单测与静态检查
@@ -26,6 +26,13 @@
   - `window.__DSH_BOOT__.entries` 包含 `dsh-open-folder-vscode`，`immediately: true`。
   - 页面实际请求并加载了 `dsh-open-folder-vscode/client.js`。
   - 页面 console/pageerror 无报错；右键触发时插件的 `resolve` 被调用。
+
+## 公开仓库与 CI
+
+- 仓库：`https://github.com/439436269-ctrl/dsh-open-folder-vscode`，公开，默认分支 `main`，topics 含 `dsh-plugin`、`deepseek-harness`。
+- 首次推送的提交由作者 `439436269-ctrl` 提交；远端 HEAD、GitHub API commit SHA 与本地 `git rev-parse HEAD` 一致。
+- GitHub Actions `ci` 在首次代码提交上运行完成：`test (22)` = success，`test (24)` = success（Node 22 / 24：语法检查 + 9 个单测）。
+- 发布前对仓库运行 `publish-scrub --profile generic-repo`：11 个文件扫描，`blocked: 0`、`review: 0`；git 配置无 token 或临时 Authorization header。
 
 ## L4 — 真实右键菜单与打开 VS Code
 
