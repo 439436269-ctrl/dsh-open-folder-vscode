@@ -1,6 +1,7 @@
 # dsh-open-folder-vscode
 
 [![CI](https://github.com/439436269-ctrl/dsh-open-folder-vscode/actions/workflows/ci.yml/badge.svg)](https://github.com/439436269-ctrl/dsh-open-folder-vscode/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/dsh-open-folder-vscode.svg)](https://www.npmjs.com/package/dsh-open-folder-vscode)
 
 在 DeepSeek Harness（DSH）的对话里，**右键文件夹路径链接，直接用 VS Code 打开整个文件夹**。
 
