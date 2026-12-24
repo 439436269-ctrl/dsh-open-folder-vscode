@@ -27,7 +27,7 @@ DSH 的对话把本地路径链接统一交给 `file` 右键菜单处理，而�
 
 ## 环境要求
 
-- DSH `0.3.0-rc.4`（`package.json` 的 `engines.dsh` 为 `^0.3.0-rc.4`；其他版本未验证）。
+- DSH `0.3.0-rc.4` 与 `0.4.0-alpha.1`（`package.json` 的 `engines.dsh` 为 `^0.3.0-rc.4 || ^0.4.0-alpha.1`）；其他版本未验证。
 - 内置的「在应用中打开」（`@deepseek-ai/dsh-host-open-in-app`）可用，并且能识别到本机 VS Code。具体注册表路径发现、可执行文件校验和启动都由 DSH 内核完成，插件不硬编码 VS Code 安装位置。
 - VS Code 已安装并在本机桌面会话中可启动。若刚安装完 VS Code，按 DSH 的提示重启后再试。
 - 在 Windows 11 上实测；浏览器端通过 DSH 的 `open-in-app/open` 路由调用本机能力，远程/SSH 等没有本机桌面启动器的环境不会成功。
@@ -43,7 +43,7 @@ DSH 的对话把本地路径链接统一交给 `file` 右键菜单处理，而�
 ### 从 npm 安装（推荐）
 
 ```powershell
-dsh plugin --profile <profile> add dsh-open-folder-vscode@0.1.1
+dsh plugin --profile <profile> add dsh-open-folder-vscode@0.1.2
 ```
 
 安装后刷新 DSH 页面；未生效时重启 DSH。也可以直接在 DSH 的插件管理器或 dsh-market 中安装（dsh-market 收录以市场目录更新为准）。

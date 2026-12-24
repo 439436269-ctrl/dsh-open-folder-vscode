@@ -96,14 +96,14 @@ function makeHarness(options = {}) {
 test("manifest and display metadata are complete", () => {
   const pkg = JSON.parse(read("package.json"));
   assert.equal(pkg.name, "dsh-open-folder-vscode");
-  assert.equal(pkg.version, "0.1.1");
+  assert.equal(pkg.version, "0.1.2");
   assert.equal(pkg.type, "module");
   assert.equal(pkg.main, "lib/index.js");
   assert.equal(pkg.exports["./client"], "./lib/client.js");
   assert.equal(pkg.exports["./icon"], "./icon.svg");
   assert.equal(pkg.dsh.bundle.patch, "./cordis.patch.yml");
   assert.equal(pkg.dsh.client.platform, "web");
-  assert.equal(pkg.engines.dsh, "^0.3.0-rc.4");
+  assert.equal(pkg.engines.dsh, "^0.3.0-rc.4 || ^0.4.0-alpha.1");
   for (const required of ["lib/**/*.js", "locale/*.json", "icon.svg", "cordis.patch.yml", "README.md", "LICENSE"]) {
     assert.ok(pkg.files.includes(required), `files includes ${required}`);
   }
